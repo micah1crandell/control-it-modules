@@ -1,3 +1,5 @@
+> **Release policy update:** Control-It distributes reviewed modules in app updates. The OTA synchronization and local module installation descriptions below describe the earlier workflow and do not apply to the curated release. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 # Control-It Community Modules Repository
 
 Official public registry and developer SDK of open-source hardware and software control modules for the Control-It application on iOS, iPadOS, and macOS.

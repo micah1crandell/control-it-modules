@@ -4,19 +4,19 @@
   "name": "Philips Hue",
   "shortName": "Hue",
   "manufacturer": "Signify (Philips Hue)",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "Control It Team",
   "subtitle": "Smart Lighting & Studio Tally Illumination",
   "descriptionText": "Control smart bulbs, light strips, color scenes, brightness, and tally alerts via local Philips Hue Bridge API.",
   "iconName": "lightbulb.fill",
   "iconColorHex": "#FF9800",
   "defaultPort": "80",
-  "defaultProtocol": "HTTP",
+  "defaultProtocol": "CUSTOM",
   "defaultHost": "192.168.1.50",
   "helpUrl": "https://developers.meethue.com",
   "origin": "Community",
   "connectionConfig": {
-    "protocol": "HTTP",
+    "protocol": "CUSTOM",
     "transport": "TCP",
     "defaultPort": "80",
     "defaultHost": "192.168.1.50",
@@ -45,23 +45,30 @@
       },
       {
         "id": "username",
-        "label": "Hue API App Key / Username",
+        "label": "Hue App Key",
         "type": "Text",
         "defaultValue": "",
-        "placeholder": "Generated Hue API key",
-        "helpText": "Obtained by pairing with the bridge button.",
-        "isRequired": false,
+        "placeholder": "e.g. 1028d66426293e821ecfd9ef1a0731df",
+        "helpText": "Press the link button on your Hue Bridge, then create a key at http://<bridge-ip>/debug/clip.html (POST /api with {\"devicetype\":\"control_it#iphone\"}). Paste the returned \"username\" here.",
+        "isRequired": true,
         "isSecret": true
       }
     ]
   },
   "variables": [
     {
-      "id": "hue_group_1_on",
-      "name": "Group 1 On State",
-      "descriptionText": "Whether group 1 lights are turned on",
+      "id": "hue_light_{light_id}_on",
+      "name": "Light On State",
+      "descriptionText": "Whether the light is on (set by Get Light State, On/Off, Tally and Brightness actions)",
       "sampleValue": "true",
       "variableType": "Boolean"
+    },
+    {
+      "id": "hue_light_{light_id}_bri",
+      "name": "Light Brightness",
+      "descriptionText": "Light brightness from 1 to 254",
+      "sampleValue": "254",
+      "variableType": "Number"
     }
   ],
   "actions": [
@@ -69,10 +76,10 @@
       "id": "hue_tally_red",
       "title": "Hue: Tally Red (On Air)",
       "subtitle": "Turn studio light solid RED",
-      "descriptionText": "Sets target light to bright red indicating active recording/broadcast.",
+      "descriptionText": "Sets the light to bright red to show active recording or broadcast.",
       "iconName": "record.circle.fill",
       "iconColorHex": "#D50000",
-      "connectionType": "HTTP",
+      "connectionType": "CUSTOM",
       "defaultPort": "80",
       "inputs": [
         {
@@ -80,27 +87,21 @@
           "label": "Light ID",
           "type": "Text",
           "defaultValue": "1",
-          "placeholder": "1, 2, 3..."
+          "placeholder": "1, 2, 3...",
+          "descriptionText": "Find light numbers in the Hue app under Settings > Lights, or at /api/<key>/lights."
         }
       ],
-      "uri": "/api/your_hue_username/lights/{light_id}/state",
-      "httpMethod": "PUT",
-      "requestBody": "{\"on\": true, \"hue\": 0, \"sat\": 254, \"bri\": 254}",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json"
-        }
-      ]
+      "oscPath": "hue_tally_red",
+      "oscValue": "{light_id}"
     },
     {
       "id": "hue_tally_green",
       "title": "Hue: Tally Green (Standby)",
       "subtitle": "Turn studio light solid GREEN",
-      "descriptionText": "Sets target light to green indicating standby / ready.",
+      "descriptionText": "Sets the light to green to show standby or ready.",
       "iconName": "checkmark.circle.fill",
       "iconColorHex": "#2E7D32",
-      "connectionType": "HTTP",
+      "connectionType": "CUSTOM",
       "defaultPort": "80",
       "inputs": [
         {
@@ -108,27 +109,85 @@
           "label": "Light ID",
           "type": "Text",
           "defaultValue": "1",
-          "placeholder": "1, 2, 3..."
+          "placeholder": "1, 2, 3...",
+          "descriptionText": "Find light numbers in the Hue app under Settings > Lights, or at /api/<key>/lights."
         }
       ],
-      "uri": "/api/your_hue_username/lights/{light_id}/state",
-      "httpMethod": "PUT",
-      "requestBody": "{\"on\": true, \"hue\": 25500, \"sat\": 254, \"bri\": 254}",
-      "headers": [
+      "oscPath": "hue_tally_green",
+      "oscValue": "{light_id}"
+    },
+    {
+      "id": "hue_set_power",
+      "title": "Hue: Light On / Off",
+      "subtitle": "Switch a light on or off",
+      "descriptionText": "Turns a Philips Hue light on or off.",
+      "iconName": "power",
+      "iconColorHex": "#FF9800",
+      "connectionType": "CUSTOM",
+      "defaultPort": "80",
+      "inputs": [
         {
-          "key": "Content-Type",
-          "value": "application/json"
+          "id": "light_id",
+          "label": "Light ID",
+          "type": "Text",
+          "defaultValue": "1",
+          "placeholder": "1, 2, 3...",
+          "descriptionText": "Find light numbers in the Hue app under Settings > Lights, or at /api/<key>/lights."
+        },
+        {
+          "id": "state",
+          "label": "State",
+          "type": "Dropdown",
+          "defaultValue": "on",
+          "dropdownChoices": [
+            "on",
+            "off"
+          ]
         }
-      ]
+      ],
+      "oscPath": "hue_set_power",
+      "oscValue": "{light_id}"
+    },
+    {
+      "id": "hue_set_brightness",
+      "title": "Hue: Set Brightness",
+      "subtitle": "Dim or brighten a light",
+      "descriptionText": "Turns the light on at a brightness from 1 to 254.",
+      "iconName": "sun.max.fill",
+      "iconColorHex": "#FFC107",
+      "connectionType": "CUSTOM",
+      "defaultPort": "80",
+      "inputs": [
+        {
+          "id": "light_id",
+          "label": "Light ID",
+          "type": "Text",
+          "defaultValue": "1",
+          "placeholder": "1, 2, 3...",
+          "descriptionText": "Find light numbers in the Hue app under Settings > Lights, or at /api/<key>/lights."
+        },
+        {
+          "id": "brightness",
+          "label": "Brightness (1-254)",
+          "type": "Number",
+          "defaultValue": "254",
+          "placeholder": "1-254",
+          "minValue": 1,
+          "maxValue": 254,
+          "stepValue": 1
+        }
+      ],
+      "oscPath": "hue_set_brightness",
+      "oscValue": "{light_id}"
     },
     {
       "id": "hue_get_light_state",
       "title": "Hue: Get Light State",
       "subtitle": "Query bulb on/off & brightness",
-      "descriptionText": "Fetches current on/off and brightness status for a Philips Hue light.",
+      "descriptionText": "Fetches the light's on/off state and brightness into variables.",
       "iconName": "lightbulb",
       "iconColorHex": "#FF9800",
-      "connectionType": "HTTP",
+      "connectionType": "CUSTOM",
       "defaultPort": "80",
       "inputs": [
         {
@@ -136,11 +195,12 @@
           "label": "Light ID",
           "type": "Text",
           "defaultValue": "1",
-          "placeholder": "1, 2, 3..."
+          "placeholder": "1, 2, 3...",
+          "descriptionText": "Find light numbers in the Hue app under Settings > Lights, or at /api/<key>/lights."
         }
       ],
-      "uri": "/api/your_hue_username/lights/{light_id}",
-      "httpMethod": "GET",
+      "oscPath": "hue_get_light_state",
+      "oscValue": "{light_id}",
       "dynamicTitleParsingRule": "LIGHT {light_id}",
       "dynamicColorRules": [
         {
@@ -156,5 +216,5 @@
       ]
     }
   ],
-  "driverScript": "module.exports = {\n    onAction: function(transport, actionId, params) {\n        var userToken = engine.secret(\"api_key\") || params.api_key || \"\";\n        var lightId = params.light_id || \"1\";\n        \n        if (actionId === \"hue_get_light_state\" || actionId === \"get_light_state\" || actionId === \"get_light\") {\n            var uri = \"/api/\" + userToken + \"/lights/\" + lightId;\n            return engine.http.get(uri).then(function(res) {\n                if (res.json && res.json.state) {\n                    engine.setVariable(\"hue_light_\" + lightId + \"_on\", res.json.state.on ? \"true\" : \"false\");\n                    if (res.json.state.bri !== undefined) engine.setVariable(\"hue_light_\" + lightId + \"_bri\", String(res.json.state.bri));\n                }\n                return \"Queried Light \" + lightId + \" State\";\n            });\n        }\n        if (actionId === \"hue_toggle_light\" || actionId === \"toggle_light\") {\n            var uri = \"/api/\" + userToken + \"/lights/\" + lightId + \"/state\";\n            var body = { on: params.state === \"on\" || params.state === \"true\" };\n            return engine.http.post(uri, body).then(function(res) {\n                engine.setVariable(\"hue_light_\" + lightId + \"_on\", body.on ? \"true\" : \"false\");\n                return \"Light \" + lightId + (body.on ? \" Turned On\" : \" Turned Off\");\n            });\n        }\n        if (actionId === \"hue_set_brightness\" || actionId === \"brightness\") {\n            var bri = parseInt(params.brightness || \"254\", 10);\n            var uri = \"/api/\" + userToken + \"/lights/\" + lightId + \"/state\";\n            return engine.http.post(uri, { bri: bri }).then(function(res) {\n                engine.setVariable(\"hue_light_\" + lightId + \"_bri\", String(bri));\n                return \"Set Light \" + lightId + \" Brightness to \" + bri;\n            });\n        }\n        return \"Hue Action Sent\";\n    }\n};"
+  "driverScript": "// Philips Hue Bridge (local REST API v1).\n// Actions run through this driver so the bridge app key from the connection\n// settings is used. Buttons saved by earlier versions send a request path such\n// as \"api/<user>/lights/1/state\"; those are still understood.\nmodule.exports = {\n    appKey: \"\",\n\n    onConnect: function(transport, config) {\n        this.appKey = String(config.username || config.api_key || config.apiKey || \"\").trim();\n    },\n\n    onTransportReady: function(transport, config) {\n        if (this.resolveKey({})) {\n            engine.setStatus(\"connected\", \"Hue Bridge ready\");\n        } else {\n            engine.setStatus(\"connected\", \"Bridge reachable. Add your Hue app key in connection settings to control lights.\");\n        }\n    },\n\n    resolveKey: function(params) {\n        return this.appKey || engine.secret(\"username\") || engine.secret(\"api_key\") ||\n            String(params.username || params.api_key || \"\").trim();\n    },\n\n    put: function(uri, body) {\n        // engine.http.put is available from Control It 3.x; older runtimes only have post.\n        var send = engine.http.put ? engine.http.put : engine.http.post;\n        return send(uri, body, { \"Content-Type\": \"application/json\" });\n    },\n\n    checkResult: function(res, successMessage) {\n        var list = res && Array.isArray(res.json) ? res.json : [];\n        for (var i = 0; i < list.length; i++) {\n            if (list[i] && list[i].error) {\n                throw new Error(\"Hue Bridge: \" + (list[i].error.description || \"request failed\"));\n            }\n        }\n        if (res && res.status && (res.status < 200 || res.status >= 300)) {\n            throw new Error(\"Hue Bridge returned HTTP \" + res.status);\n        }\n        return successMessage;\n    },\n\n    setLightState: function(key, lightId, state, successMessage) {\n        var self = this;\n        var uri = \"/api/\" + key + \"/lights/\" + lightId + \"/state\";\n        return this.put(uri, state).then(function(res) {\n            var message = self.checkResult(res, successMessage);\n            if (state.on !== undefined) engine.setVariable(\"hue_light_\" + lightId + \"_on\", state.on ? \"true\" : \"false\");\n            if (state.bri !== undefined) engine.setVariable(\"hue_light_\" + lightId + \"_bri\", String(state.bri));\n            return message;\n        });\n    },\n\n    onAction: function(transport, actionId, params) {\n        params = params || {};\n        var key = this.resolveKey(params);\n        if (!key) {\n            throw new Error(\"Missing Hue app key. Edit this connection and enter the key from your Hue Bridge.\");\n        }\n        var lightId = String(params.light_id || params.value || \"1\").trim() || \"1\";\n        var id = String(actionId || \"\");\n\n        // Buttons created by module v2.0.0 send the request path instead of an action ID.\n        var legacy = id.match(/lights\\/([^\\/]+)(\\/state)?$/);\n        if (legacy) {\n            lightId = legacy[1];\n            if (!legacy[2]) id = \"hue_get_light_state\";\n            else if (params.hue === 0 || params.hue === \"0\") id = \"hue_tally_red\";\n            else if (params.hue === 25500 || params.hue === \"25500\") id = \"hue_tally_green\";\n            else if (params.bri !== undefined && params.on === undefined) { id = \"hue_set_brightness\"; params.brightness = params.bri; }\n            else { id = \"hue_set_power\"; params.state = (params.on === false || params.on === \"false\") ? \"off\" : \"on\"; }\n        }\n\n        if (id === \"hue_get_light_state\" || id === \"get_light_state\" || id === \"get_light\") {\n            var self = this;\n            return engine.http.get(\"/api/\" + key + \"/lights/\" + lightId).then(function(res) {\n                self.checkResult(res, \"\");\n                if (res.json && res.json.state) {\n                    engine.setVariable(\"hue_light_\" + lightId + \"_on\", res.json.state.on ? \"true\" : \"false\");\n                    if (res.json.state.bri !== undefined) engine.setVariable(\"hue_light_\" + lightId + \"_bri\", String(res.json.state.bri));\n                }\n                return \"Light \" + lightId + \" is \" + (res.json && res.json.state && res.json.state.on ? \"on\" : \"off\");\n            });\n        }\n        if (id === \"hue_tally_red\") {\n            return this.setLightState(key, lightId, { on: true, hue: 0, sat: 254, bri: 254 }, \"Light \" + lightId + \" set to red\");\n        }\n        if (id === \"hue_tally_green\") {\n            return this.setLightState(key, lightId, { on: true, hue: 25500, sat: 254, bri: 254 }, \"Light \" + lightId + \" set to green\");\n        }\n        if (id === \"hue_set_power\" || id === \"hue_toggle_light\" || id === \"toggle_light\") {\n            var on = String(params.state || \"on\").toLowerCase();\n            var turnOn = on === \"on\" || on === \"true\" || on === \"1\";\n            return this.setLightState(key, lightId, { on: turnOn }, \"Light \" + lightId + (turnOn ? \" turned on\" : \" turned off\"));\n        }\n        if (id === \"hue_set_brightness\" || id === \"brightness\") {\n            var bri = parseInt(params.brightness || \"254\", 10);\n            if (isNaN(bri)) bri = 254;\n            bri = Math.max(1, Math.min(254, bri));\n            return this.setLightState(key, lightId, { on: true, bri: bri }, \"Light \" + lightId + \" brightness set to \" + bri);\n        }\n        throw new Error(\"Unknown Hue action: \" + id);\n    }\n};\n"
 }

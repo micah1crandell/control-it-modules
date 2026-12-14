@@ -1,0 +1,20 @@
+name: Module checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check manifest and module syntax
+        run: |
+          python3 scripts/validate.py .
+          python3 scripts/ci_check.py
+          python3 scripts/module_contract.py modules
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts/tests -p "test_*.py"
+          node scripts/test_module_protocol_fixtures.js modules

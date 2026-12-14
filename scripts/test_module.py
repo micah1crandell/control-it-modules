@@ -172,7 +172,7 @@ def test_module(module_path):
         # Fallback to node
         node_path = subprocess.run(["which", "node"], capture_output=True, text=True).stdout.strip()
         if node_path:
-            runner_cmd = [node_path, "-e"]
+            runner_cmd = [node_path]
 
     if not runner_cmd:
         print("❌ Neither macOS JavaScriptCore (jsc) nor Node.js found.")
@@ -180,13 +180,15 @@ def test_module(module_path):
 
     actions_json = json.dumps(data.get("actions", []))
     harness_content = TEST_HARNESS_JS.replace("{DRIVER_CODE}", driver_script).replace("{ACTIONS_JSON}", actions_json)
+    if runner_cmd[0] != JSC_PATH:
+        harness_content = "globalThis.print = console.log;\n" + harness_content
 
     with tempfile.NamedTemporaryFile(suffix=".js", mode="w", delete=False) as tf:
         tf.write(harness_content)
         temp_js_path = tf.name
 
     try:
-        proc = subprocess.run([JSC_PATH, temp_js_path], capture_output=True, text=True, timeout=10)
+        proc = subprocess.run(runner_cmd + [temp_js_path], capture_output=True, text=True, timeout=10)
         output = proc.stdout.strip()
         err_output = proc.stderr.strip()
 
