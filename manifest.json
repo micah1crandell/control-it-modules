@@ -95,17 +95,17 @@
       "name": "Philips Hue",
       "shortName": "Hue",
       "manufacturer": "Signify (Philips Hue)",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "Control It Team",
       "subtitle": "Smart Lighting & Studio Tally Illumination",
       "descriptionText": "Control smart bulbs, light strips, color scenes, brightness, and tally alerts via local Philips Hue Bridge API.",
       "iconName": "lightbulb.fill",
       "iconColorHex": "#FF9800",
       "defaultPort": "80",
-      "defaultProtocol": "HTTP",
-      "actionCount": 3,
+      "defaultProtocol": "CUSTOM",
+      "actionCount": 5,
       "file": "modules/philips_hue.json",
-      "sha256": "36d9232f07535c918aa753d5ca66f7d67d6dcecbf6ec785f494739d32600671c"
+      "sha256": "cf65becc0e5eec3ee0b6fdff007628d5a9505e6e373b421b82ca1fede03103ad"
     },
     {
       "id": "propresenter_7",

@@ -1,3 +1,5 @@
+> **Release policy update:** Control-It distributes reviewed modules in app updates. The OTA synchronization and local module installation descriptions below describe the earlier workflow and do not apply to the curated release. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 # Control-It Community Modules Repository
 
 Official public registry and developer SDK of open-source hardware and software control modules for the Control-It application on iOS, iPadOS, and macOS.
@@ -61,7 +63,6 @@ control-it-modules/
 `-- scripts/
     |-- validate.py                 # Repository validation and SHA-256 hash check
     |-- test_module.py              # Headless JavaScriptCore driver runner and mock harness
-    `-- control_it_mcp.py           # Wi-Fi Developer Bridge CLI tool and MCP Server
 ```
 
 ---
@@ -84,117 +85,14 @@ The agent will automatically:
 3. Review `DRIVER_RUNTIME_REFERENCE.md` for APIs (`engine.setVariable`, `engine.crypto`, `engine.binary`, `engine.osc`, Node `Buffer`).
 4. Generate the complete JSON module with CommonJS driver script.
 5. Run `python3 scripts/test_module.py` to test and verify the driver headlessly.
-6. Hot-deploy and test the module directly on your physical device over Wi-Fi using `control_it_mcp.py`.
 
 ---
 
-## Developer Wi-Fi Bridge and MCP Server
+## Importing and testing in the app
 
-Control-It includes an embedded HTTP and Server-Sent Events (SSE) server that allows external developer tools and AI agents to communicate directly with an iOS, iPadOS, or macOS device on the local network.
+The release app no longer includes the Python Developer Bridge, its REST API, PIN settings, or discovery advertisement. Validate modules with the headless tools below, then import the JSON using the app's module tools and test locally in Developer Hub. Existing custom modules and bundled modules remain supported.
 
-### 1. Enabling the Bridge on Your Device
-
-1. Open **Control-It** on your iPhone, iPad, or Mac.
-2. Ensure the device is connected to the same local Wi-Fi network as your computer.
-3. Go to **Community Hub** and select the **Agent & Wi-Fi Dev Bridge** card, or open **Settings -> Trigger Server & Remote API**.
-4. Turn on the server. The card displays your active IP address and port (default: `8080`).
-
-### 2. Command-Line Interface (CLI)
-
-The script `scripts/control_it_mcp.py` operates without external dependencies (pure Python 3 standard library). It automatically discovers running Control-It instances on your local subnet using Bonjour mDNS (`_controlit-dev._tcp`), or accepts explicit `--host` and `--port` parameters.
-
-#### Device Status and Health Check
-```bash
-python3 scripts/control_it_mcp.py --host 192.168.1.50 status
-```
-Output:
-```json
-{
-  "app": "Control-It",
-  "deviceName": "iPad Pro",
-  "systemName": "iPadOS",
-  "systemVersion": "18.2",
-  "sdkVersion": "2.2.0",
-  "installedModulesCount": 14,
-  "activeConnectionsCount": 3
-}
-```
-
-#### List Installed Modules
-```bash
-python3 scripts/control_it_mcp.py --host 192.168.1.50 list-modules
-```
-
-#### Hot-Deploy a Module Over Wi-Fi
-Instantly uploads and activates a driver JSON file in the app sandbox without restarting the app:
-```bash
-python3 scripts/control_it_mcp.py --host 192.168.1.50 deploy modules/my_device.json
-```
-
-#### Test Action Execution Remotely
-Executes an action in the app driver runtime, measures execution latency, and returns console logs and mutated state variables:
-```bash
-python3 scripts/control_it_mcp.py --host 192.168.1.50 test-action my_device power_on --params '{"zone":"main"}'
-```
-
-#### Inject Simulated Hardware Telemetry
-Injects simulated binary, hex, or JSON packets directly into the driver's `onMessage` handler to verify response parsing and variable extraction without physical hardware:
-```bash
-python3 scripts/control_it_mcp.py --host 192.168.1.50 simulate-packet my_device --text '{"status":"ready","slide_index":4}'
-```
-
-#### Query Active State Variables
-Inspects the live state of all dynamic variables currently stored by the driver:
-```bash
-python3 scripts/control_it_mcp.py --host 192.168.1.50 variables my_device
-```
-
-#### Export Module JSON from Device
-Exports the active JSON definition of any module currently installed on the device:
-```bash
-python3 scripts/control_it_mcp.py --host 192.168.1.50 get-module my_device > exported_module.json
-```
-
-### 3. Model Context Protocol (MCP) Server Setup
-
-`scripts/control_it_mcp.py` implements the standard Model Context Protocol (MCP) stdio specification, exposing 6 native tools to AI agents:
-- `control_it_status`: Check connection state and device environment.
-- `control_it_list_modules`: List all modules on device.
-- `control_it_get_module`: Fetch full JSON specification for an installed module.
-- `control_it_deploy_module`: Hot-deploy a module definition to the active device.
-- `control_it_test_action`: Execute an action and capture execution output and logs.
-- `control_it_simulate_packet`: Inject simulated hardware telemetry and observe variable changes.
-
-#### Configuration for Claude Desktop (`claude_desktop_config.json`)
-```json
-{
-  "mcpServers": {
-    "control-it": {
-      "command": "python3",
-      "args": [
-        "/ABSOLUTE/PATH/TO/control-it-modules/scripts/control_it_mcp.py",
-        "--host", "192.168.1.50",
-        "--port", "8080"
-      ]
-    }
-  }
-}
-```
-
-#### Configuration for Cursor (`~/.cursor/mcp.json`) or Antigravity (`mcp_config.json`)
-```json
-{
-  "mcpServers": {
-    "control-it": {
-      "command": "python3",
-      "args": [
-        "/ABSOLUTE/PATH/TO/control-it-modules/scripts/control_it_mcp.py"
-      ]
-    }
-  }
-}
-```
-*(If `--host` is omitted, the script automatically resolves the target device via Bonjour mDNS).*
+Native MCP development is isolated on `codex/native-mcp-unified-tools` in the app repository; it is not part of the main-branch release. Do not configure the old Python script or `/api/v1/modules` endpoint.
 
 ---
 
@@ -258,11 +156,9 @@ module.exports = {
 python3 scripts/test_module.py modules/<device_id>.json
 ```
 
-### Step 4: Hot-Deploy and Test Over Wi-Fi
-```bash
-python3 scripts/control_it_mcp.py deploy modules/<device_id>.json
-python3 scripts/control_it_mcp.py test-action <device_id> <action_id>
-```
+### Step 4: Import and test locally
+
+Import the validated module JSON through the app's module tools. Use Developer Hub to inspect actions and test the driver against a controlled target. Local testing can communicate with equipment, so choose the test device deliberately.
 
 ### Step 5: Validate Repository Integrity
 Ensure the schema is valid and SHA-256 integrity hashes are computed:

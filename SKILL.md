@@ -22,7 +22,7 @@ When this skill is activated, you can:
 3. Implement robust CommonJS JavaScript driver scripts (`module.exports`) handling handshakes, keepalives, command encoding, and telemetry parsing.
 4. Bind live hardware state to dynamic UI variables (`engine.setVariable`) and tally feedback rules (`dynamicColorRules`).
 5. Run offline syntax and logic tests using the test runner.
-6. Hot-deploy drivers over Wi-Fi directly to a running iPhone or iPad via the Control-It Developer Bridge API (`/api/v1/modules`) or MCP server.
+6. Validate drivers locally, then import the JSON into the app for local testing. Main does not expose an external developer bridge.
 
 ---
 
@@ -104,7 +104,7 @@ Author the CommonJS driver inside `"driverScript": "..."`:
 1. **Validate JSON Schema**: Check against `module.schema.json`.
 2. **Validate Syntax**: Run `python3 scripts/validate.py`.
 3. **Run Unit Tests**: Check with `test_module.py` or mock harness.
-4. **Deploy over Wi-Fi**: Upload to running app via HTTP POST to `/api/v1/modules` or `control-it-mcp`.
+4. **Import for local testing**: Import validated module JSON through the app module tools and test locally in Developer Hub.
 
 ---
 

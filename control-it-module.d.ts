@@ -246,6 +246,14 @@ export interface EngineHTTP {
   get(url: string, headers?: Record<string, string>): Promise<HTTPResponse>;
   /** Asynchronous HTTP POST returning a Promise */
   post(url: string, body?: string | Record<string, any>, headers?: Record<string, string>): Promise<HTTPResponse>;
+  /** Asynchronous HTTP PUT returning a Promise (Control It app runtime) */
+  put?(url: string, body?: string | Record<string, any>, headers?: Record<string, string>): Promise<HTTPResponse>;
+  /** Asynchronous HTTP PATCH returning a Promise (Control It app runtime) */
+  patch?(url: string, body?: string | Record<string, any>, headers?: Record<string, string>): Promise<HTTPResponse>;
+  /** Asynchronous HTTP DELETE returning a Promise (Control It app runtime) */
+  delete?(url: string, headers?: Record<string, string>): Promise<HTTPResponse>;
+  /** Asynchronous request with any method. Relative paths ("/api/...") resolve against the connection's host and port. */
+  request?(method: string, url: string, body?: string | Record<string, any>, headers?: Record<string, string>): Promise<HTTPResponse>;
 }
 
 export interface EngineTelnet {
